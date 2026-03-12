@@ -1,0 +1,9 @@
+.env
+deno.exe
+ffmpeg.exe
+yt-dlp.exe
+.venv/
+__pycache__/
+.cache
+cookies.txt
+pyvenv.cfg
