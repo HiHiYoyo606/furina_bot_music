@@ -9,6 +9,10 @@ from flask import Flask
 from objects import *
 from generalmethods import *
 from musiccommands import *
+from importlib import util
+
+if util.find_spec("llm") is not None:
+    from llm.llm import llm_response_handler 
 
 logging.basicConfig(
     level=logging.INFO,
@@ -29,7 +33,7 @@ def get_vaild_port():
     for port in PORT_RANGE:
         try:
             s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            s.bind(("0.0.0.0", port))
+            s.bind(("127.0.0.1", port))
             s.close()
             found_port = port
             break
@@ -105,6 +109,55 @@ async def on_message(message: dc.Message):
         await bot.close()
         await bot.start(DISCORD_BOT_API_KEY, reconnect=True)
         await send_new_info_logging(bot=bot, message="Bot restarted successfully.")
+
+    if message.mentions and bot.user in message.mentions and util.find_spec("llm") is not None: 
+        """
+        Only available for llm-extension version.
+        """
+        prompt = message.content.replace(f"<@{bot.user.id}>", "").strip()
+
+        # 【新增】檢查使用者有沒有上傳附件檔案
+        file_content = ""
+        if message.attachments:
+            for attachment in message.attachments:
+                # 限制只讀取常見的文字或程式碼檔案格式
+                allowed_extensions = (
+                    ".txt", ".py", ".cpp", ".h", ".md", 
+                    ".json", ".js", ".log", ".csv", ".html", 
+                    ".css", ".java", ".c", ".sh", ".bat", 
+                    ".ini", ".conf", ".yml", ".yaml", ".xml", 
+                    ".tex", ".cs", ".r", ".go", ".rs", 
+                    ".php", ".pl", ".swift", ".kt", ".lua", 
+                    ".sql", ".ts"
+                )
+                if attachment.filename.lower().endswith(allowed_extensions):
+                    try:
+                        # 限制檔案大小，避免太大爆 Token（例如限制小於 100 KB）
+                        if attachment.size > 100 * 1024:
+                            file_content += f"\n\n[系統警告: 檔案 {attachment.filename} 太大，已略過]"
+                            continue
+
+                        file_bytes = await attachment.read()
+                        text_data = file_bytes.decode("utf-8", errors="ignore")
+                        
+                        # 【防護罩】字元數硬截斷，最多取前 5000 字
+                        MAX_FILE_CHARS = 5000
+                        if len(text_data) > MAX_FILE_CHARS:
+                            text_data = text_data[:MAX_FILE_CHARS] + "\n\n[系統警告: 檔案過長，已自動截斷前 5000 字]"
+
+                        file_content += f"\n\n--- 附件內容 [{attachment.filename}] ---\n{text_data}"
+                    except Exception as e:
+                        file_content += f"\n[系統提示: 讀取附件 {attachment.filename} 失敗: {e}]"
+
+        # 將使用者輸入的文字與附件內容結合
+        full_prompt = f"{prompt}{file_content}".strip()
+
+        if not full_prompt:
+            await message.channel.send("不建議叫我然後不說話，也不給檔案")
+            return
+
+        # 傳入組合好的完整 prompt 給你的 LLM 處理器
+        await llm_response_handler(full_prompt, message)
 
 async def main():
     await bot.start(DISCORD_BOT_API_KEY)

@@ -1,5 +1,3 @@
-import string
-import random
 import logging
 import discord as dc
 from objects import *
@@ -20,7 +18,7 @@ def get_hkt_time() -> str:
 def _send_log_to_main_logging(level: str, message: str) -> None:
     now_time = get_hkt_time()
     main_part = [
-        f"[System] [{level.upper()}] [{now_time}] {message}",
+        f"[System] [{now_time}] {message}",
     ]
     
     full_log_message = "\n".join(main_part)

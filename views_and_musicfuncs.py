@@ -11,7 +11,6 @@ import io
 from typing import Union, List, Tuple
 from spotipy.oauth2 import SpotifyClientCredentials
 from generalmethods import get_general_embed, send_new_info_logging, send_new_error_logging
-from datetime import datetime, timedelta, timezone
 from objects import bot, genius, all_server_queue, current_playing_view, current_predownload_task, expected_disconnect, SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET
 from concurrent.futures import ProcessPoolExecutor
 
@@ -1374,51 +1373,14 @@ async def play_category(query: str, message: dc.Message):
         await play_radio(frequency=f, message=message)
         return
     
-    
-    SPECIAL_PLAYLISTS = {
-        "Robin": [
-            "在銀河中孤獨搖擺 Hoyomix",
-            "使一顆心免於哀傷 Hoyomix",
-            "希望有羽毛和翅膀 Hoyomix",
-            "若我不曾見過太陽 Hoyomix"
-        ],
-        "Mondstadt": [
-            "The Wind and The Star Traveler (Full Version) | Genshin Impact",
-            "City of Winds and Idylls Disc 1 Genshin Impact",
-            "City of Winds and Idylls Disc 2 Genshin Impact",
-            "City of Winds and Idylls Disc 3 Genshin Impact",
-        ],
-        "Liyue": [
-            "Jade Moon Upon a Sea of Clouds Disc 1 Genshin Impact",
-            "Jade Moon Upon a Sea of Clouds Disc 2 Genshin Impact",
-            "Jade Moon Upon a Sea of Clouds Disc 3 Genshin Impact",
-            "Jadeite Redolence Disc 1 Genshin Impact",
-            "Jadeite Redolence Disc 2 Genshin Impact",
-        ],
-        "Sumeru": [
-            "Forest of Jnana and Vidya Disc 1 Genshin Impact",
-            "Forest of Jnana and Vidya Disc 2 Genshin Impact",
-            "Forest of Jnana and Vidya Disc 3 Genshin Impact",
-            "Forest of Jnana and Vidya Disc 4 Genshin Impact",
-            "The Unfathomable Sand Dunes Disc 1 Genshin Impact",
-            "The Unfathomable Sand Dunes Disc 2 Genshin Impact",
-            "The Unfathomable Sand Dunes Disc 3 Genshin Impact",
-        ],
-        "Fontain": [
-            "Fountain of Belleau Disc 1 Genshin Impact",
-            "Fountain of Belleau Disc 2 Genshin Impact",
-            "Fountain of Belleau Disc 3 Genshin Impact",
-            "Fountain of Belleau Disc 4 Genshin Impact",
-            "Pelagic Primaevality Disc 1 Genshin Impact",
-            "Pelagic Primaevality Disc 2 Genshin Impact",
-            "Pelagic Primaevality Disc 3 Genshin Impact",
-        ],
-        "Natlan": [
-            "Land of Tleyaoyotl Disc 1 Genshin Impact",
-            "Land of Tleyaoyotl Disc 2 Genshin Impact",
-            "Land of Tleyaoyotl Disc 3 Genshin Impact"
-        ]
-    }
+    def load_playlists():
+        try:
+            with open('ps.json', 'r', encoding='utf-8') as f:
+                return json.load(f)
+        except FileNotFoundError:
+            return {}
+    SPECIAL_PLAYLISTS = load_playlists()
+
     for name, playlist in SPECIAL_PLAYLISTS.items():
         c = f"p{name}".lower()
         if not query_lowercase.startswith(c):

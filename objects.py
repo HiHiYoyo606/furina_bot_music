@@ -14,6 +14,9 @@ GEMINI_VERSION = os.getenv("GEMINI_VERSION")
 SPOTIFY_CLIENT_ID = os.getenv("SPOTIFY_CLIENT_ID")
 SPOTIFY_CLIENT_SECRET = os.getenv("SPOTIFY_CLIENT_SECRET")
 GENIUS_API_TOKEN = os.getenv("GENIUS_API_TOKEN")
+OLLAMA_URL = os.getenv("OLLAMA_URL")
+MODEL_NAME = os.getenv("MODEL_NAME")
+
 with open("version.txt", "r") as f:
     VERSION = f.read().strip()
 

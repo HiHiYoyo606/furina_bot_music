@@ -7,3 +7,7 @@ __pycache__/
 .cache
 cookies.txt
 pyvenv.cfg
+searxng-local/
+bat/
+prompt.txt
+llm/
